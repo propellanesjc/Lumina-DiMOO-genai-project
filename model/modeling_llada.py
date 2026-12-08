@@ -1210,7 +1210,8 @@ class LLaDAModel(nn.Module):
         use_cache = False,
         to_compute_mask = None,
         cat = '',
-    ) -> LLaDAOutput:
+        return_final_features: bool = False,
+    ) -> LLaDAOutput | torch.Tensor:
         """
         :param input_ids: A tensor of shape `(batch_size, seq_len)`.
         :param input_embeddings: A tensor of shape `(batch_size, seq_len, d_model)` with input
@@ -1390,6 +1391,8 @@ class LLaDAModel(nn.Module):
         # Apply final layer norm.
         # shape: (batch_size, seq_len or 1, d_model)
         x = self.transformer.ln_f(x)  # type: ignore
+        if return_final_features:
+            return x
         if output_hidden_states:
             # add final hidden state post-final-layernorm, following HuggingFace's convention
             all_hidden_states.append(x)
